@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <h1>Focus.</h1>
+                <button id="theme-toggle" class="theme-btn" aria-label="Toggle Dark Mode">🌙</button>
+            </div>
+            <p class="quote-text">{{ quote }}</p>
+
+            <nav class="hub-tabs">
+                <button class="tab-link active" onclick="openTab(event, 'daily-view')">Daily</button>
+                <button class="tab-link" onclick="openTab(event, 'weekly-view')">Weekly</button>
+                <button class="tab-link" onclick="openTab(event, 'monthly-view')">Monthly</button>
+            </nav>
+        </header>
+
+        <main>
+            <div id="daily-view" class="tab-content active">
+                <div class="daily-grid">
+                    
+                    <div class="grid-left">
+                        <section class="pomodoro-container">
+                            <div class="timer-setter">
+                                <input type="number" id="custom-minutes" min="1" max="180" placeholder="25">
+                                <span>min</span>
+                                <button id="set-time-btn" class="set-btn">Set</button>
+                            </div>
+                            <div id="timer-display" class="timer-display">25:00</div>
+                            <div class="timer-controls">
+                                <button id="start-pause-btn" class="control-btn">Play</button>
+                                <button id="reset-btn" class="control-btn">Reset</button>
+                            </div>
+                        </section>
+
+                        <section class="timetable-container">
+                            <h2>Today's Schedule</h2>
+                            <form action="/timetable/add" method="POST" class="timetable-form">
+                                <input type="time" name="time_slot" required>
+                                <input type="text" name="activity" placeholder="Block out time..." required autocomplete="off">
+                                <button type="submit">+</button>
+                            </form>
+                            <ul class="timetable-list">
+                                {% for slot in timetable %}
+                                    <li>
+                                        <span class="time-tag">{{ slot[1] }}</span>
+                                        <span class="activity-text">{{ slot[2] }}</span>
+                                        <a href="/timetable/delete/{{ slot[0] }}" class="delete-btn">✕</a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </section>
+                    </div>
+
+                    <div class="grid-right">
+                        <section class="tasks-container">
+                            <h2>Task Backlog</h2>
+                            <form action="/add" method="POST" class="task-form">
+                                <input type="text" name="content" placeholder="What's next?" required autocomplete="off">
+                                <button type="submit">+</button>
+                            </form>
+                            <ul class="task-list">
+                                {% for task in tasks %}
+                                    <li class="task-item {% if task[2] == 1 %}completed{% endif %}">
+                                        <label class="checkbox-container">
+                                            <input type="checkbox" {% if task[2] == 1 %}checked{% endif %} onchange="window.location.href='/toggle/{{ task[0] }}'">
+                                            <span class="task-text">{{ task[1] }}</span>
+                                        </label>
+                                        <a href="/delete/{{ task[0] }}" class="delete-btn">✕</a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </section>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="weekly-view" class="tab-content">
+                <section class="planner-section">
+                    <h2>Weekly Focus Layout</h2>
+                    <form action="/weekly/add" method="POST" class="planner-form">
+                        <select name="day_of_week" required>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                            <option value="Sunday">Sunday</option>
+                        </select>
+                        <input type="text" name="item" placeholder="Weekly goal, project, event..." required autocomplete="off">
+                        <button type="submit">+</button>
+                    </form>
+
+                    <ul class="planner-list">
+                        {% for row in weekly %}
+                            <li>
+                                <span class="badge-tag">{{ row[1] }}</span>
+                                <span class="item-text">{{ row[2] }}</span>
+                                <a href="/weekly/delete/{{ row[0] }}" class="delete-btn">✕</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            </div>
+
+            <div id="monthly-view" class="tab-content">
+                <section class="planner-section">
+                    <h2>Monthly Goals Overview</h2>
+                    <form action="/monthly/add" method="POST" class="planner-form">
+                        <select name="month_name" required>
+                            <option value="January">January</option><option value="February">February</option>
+                            <option value="March">March</option><option value="April">April</option>
+                            <option value="May">May</option><option value="June">June</option>
+                            <option value="July">July</option><option value="August">August</option>
+                            <option value="September">September</option><option value="October">October</option>
+                            <option value="November">November</option><option value="December">December</option>
+                        </select>
+                        <input type="text" name="goal" placeholder="High-level milestone..." required autocomplete="off">
+                        <button type="submit">+</button>
+                    </form>
+
+                    <ul class="planner-list">
+                        {% for row in monthly %}
+                            <li>
+                                <span class="badge-tag">{{ row[1] }}</span>
+                                <span class="item-text">{{ row[2] }}</span>
+                                <a href="/monthly/delete/{{ row[0] }}" class="delete-btn">✕</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function openTab(evt, tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            const tabs = document.querySelectorAll('.tab-link');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            evt.currentTarget.classList.add('active');
+            localStorage.setItem('activeTab', tabId);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const activeTab = localStorage.getItem('activeTab') || 'daily-view';
+            const targetBtn = Array.from(document.querySelectorAll('.tab-link')).find(btn => 
+                btn.getAttribute('onclick').includes(activeTab)
+            );
+            if (targetBtn) targetBtn.click();
+        });
+
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme === 'dark') {
+            document.body.classList.add('dark-theme');
+            themeToggleBtn.textContent = '☀️';
+        }
+        themeToggleBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            let theme = 'light';
+            if (document.body.classList.contains('dark-theme')) {
+                theme = 'dark';
+                themeToggleBtn.textContent = '☀️';
+            } else {
+                themeToggleBtn.textContent = '🌙';
+            }
+            localStorage.setItem('theme', theme);
+        });
+
+        let timer; let currentMinutes = 25; let timeLeft = currentMinutes * 60; let isRunning = false;
+        const timerDisplay = document.getElementById('timer-display');
+        const startPauseBtn = document.getElementById('start-pause-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const customMinutesInput = document.getElementById('custom-minutes');
+        const setTimeBtn = document.getElementById('set-time-btn');
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        function startPauseTimer() {
+            if (isRunning) {
+                clearInterval(timer); startPauseBtn.textContent = 'Play'; isRunning = false;
+            } else {
+                isRunning = true; startPauseBtn.textContent = 'Pause';
+                timer = setInterval(() => {
+                    if (timeLeft > 0) { timeLeft--; updateDisplay(); } 
+                    else { clearInterval(timer); alert("Time's up!"); resetTimer(); }
+                }, 1000);
+            }
+        }
+        function resetTimer() {
+            clearInterval(timer); timeLeft = 0; currentMinutes = 0; customMinutesInput.value = '';
+            isRunning = false; startPauseBtn.textContent = 'Play'; updateDisplay();
+        }
+        setTimeBtn.addEventListener('click', () => {
+            const userValue = parseInt(customMinutesInput.value);
+            if (!isNaN(userValue) && userValue > 0) {
+                currentMinutes = userValue; timeLeft = currentMinutes * 60;
+                clearInterval(timer); isRunning = false; startPauseBtn.textContent = 'Play'; updateDisplay();
+            } else { alert("Please enter a valid number of minutes."); }
+        });
+        startPauseBtn.addEventListener('click', startPauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+        updateDisplay();
+    </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Local Database (Do not upload your personal tasks!)
+database.db
+
+# Virtual environments (if you use them)
+venv/
+.venv/
