@@ -22,7 +22,21 @@ text
 
 ## Key Architectural implementation:
 
-State Persistence: SQLite3 database layer with integrated data-integrity table initializers.UI Responsiveness: Dual-column asymmetric CSS Grid structure paired with media query breakpoints for cross-platform compliance.RESTful Emulation: Clean server-side HTML form action processing loops providing seamless redirects and immediate data updates.🚀 Core Features MatrixFeature ModuleTechnical Stack ImplementationFunctional DeliverableCustom Micro-TimerJavaScript (Vanilla Engine)Real-time user-defined focus countdown with instant state clearing.Chronological TimetableHTML5 Time API & SQLite3 SortingLinear daily agenda tracking sorted sequentially by morning-to-night timestamps.Reactive BacklogCSS Pseudo-classes & REST EndpointsDynamic workflow checklists with state toggles (0 or 1) for clean visual completion.Multi-Tiered PlannerDOM Session Storage & Jinja2 ConditionalsUnified navigation engine tracking daily execution alongside weekly/monthly goals.Dynamic InsightsServer-Side Third-Party API RequestsNon-blocking external requests fetches streaming real-time motivational telemetry.Adaptive UI LayerCSS Root Variables & Browser LocalStoragePermanent local caching of dark/light theme properties avoiding refresh flicker.🛠️ Local Environment InstallationFollow these steps to deploy and test the development instance locally:PrerequisitesEnsure you have Python 3.10 or higher installed on your host system.1. Initialize Source TreeClone the repository source to your working directory:Bashgit clone [https://github.com/YOUR_USERNAME/Minimalist-Hub.git](https://github.com/YOUR_USERNAME/Minimalist-Hub.git)
+State Persistence: SQLite3 database layer with integrated data-integrity table initializers.
+UI Responsiveness: Dual-column asymmetric CSS Grid structure paired with media query breakpoints for cross-platform compliance.
+RESTful Emulation: Clean server-side HTML form action processing loops providing seamless redirects and immediate data updates.
+
+## 🚀 Core Features Matrix
+Feature ModuleTechnical Stack ImplementationFunctional DeliverableCustom Micro-TimerJavaScript (Vanilla Engine)Real-time user-defined focus countdown with instant state clearing.
+Chronological TimetableHTML5 Time API & SQLite3 SortingLinear daily agenda tracking sorted sequentially by morning-to-night timestamps.
+Reactive BacklogCSS Pseudo-classes & REST EndpointsDynamic workflow checklists with state toggles (0 or 1) for clean visual completion.
+Multi-Tiered PlannerDOM Session Storage & Jinja2 ConditionalsUnified navigation engine tracking daily execution alongside weekly/monthly goals.
+Dynamic InsightsServer-Side Third-Party API RequestsNon-blocking external requests fetches streaming real-time motivational telemetry.Adaptive UI LayerCSS Root Variables & Browser LocalStoragePermanent local caching of dark/light theme properties avoiding refresh flicker.
+
+## 🛠️ Local Environment Installation
+Follow these steps to deploy and test the development instance locally:
+PrerequisitesEnsure you have Python 3.10 or higher installed on your host system.
+1. Initialize Source TreeClone the repository source to your working directory:Bashgit clone [https://github.com/SnehaKumariArya/Minimalist-Hub.git](https://github.com/SnehaKumariArya/Minimalist-Hub.git)
 cd Minimalist-Hub
 2. Dependency AllocationInstall required structural requirements via the package manager:Bashpip install -r requirements.txt
 3. Initialize & ExecuteRun the startup script to trigger automated SQLite table creation and initialize the local loop:Bashpython app.py
